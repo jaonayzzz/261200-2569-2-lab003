@@ -1,10 +1,10 @@
-public class WizardRGB{
+public class WizardRPG{
     private int level;
     private int hp;
     private Wand wand;
     private Pet pet;
 
-    public WizardRGB(int level){
+    public WizardRPG(int level){
         this.level = level;
         this.hp = getMaxHp();
     }
