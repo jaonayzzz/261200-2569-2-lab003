@@ -1,0 +1,94 @@
+1. ไม้กายสิทธิ์
+    มีดาเมจพื้นญานของมัน, มีเลเวลของมัน
+    public int getDmg() { return baseDmg*(1+4*level);} //คำนวนณดาเมจจากเวเวล
+    public int getLevel(){ return level;}//ดูค่าเวเวลปัจจุบัน
+    public void levelUp(){ level++; }//เพิ่มเลเวลให้กับไม้กายสิทธิ์
+2. สัตว์
+    มีเลือดฐานเอาให้บอกว่าจะมีเลือดเริ่มต้นเท่าไหร่, มีเลือดปัจจุบันเพื่อแสดงว่าเมื่อถูกโจมตีแล้วเลือดเหลืออยู่เท่าไหร่,
+    มีดาเมจที่มันทำได้, มีเลเวลที่มันเพิ่มขึ้นได้
+
+    //คืนค่าhpปัจจุบัน
+    public int getHp(){return currentHp;}
+    //คืนค่าhpมากที่สุด ณ เลเวลนั้น ๆ
+    public int getMaxHp() {return baseHp*(2+3*itsLevel);}
+    //คืนค่าค่าดาเมจปัจจุบัน
+    public int getDmg() {return itsDmg*(1+3*itsLevel);}
+    //คืนค่าค่าเลเวลปัจจุบัน
+    public int getLevel(){ return itsLevel;}
+    //เพิ่มเลเวลและอัแเดตค่าhpให้เป็นค่าที่เลเวลอัปแล้ว
+    public void levelUp(){
+            itsLevel++;
+            currentHp=getMaxHp();
+        }
+    // เมื่อสัตว์ถูกโจมตี รับดาเมจเข้ามาแล้วลบออกจากเลือดปัจจุบันของสัตว์
+    public void takeDamage(int dmg){
+            currentHp -= dmg;
+            if(currentHp<0) currentHp=0;
+        }
+
+3. พ่อมด
+    มีเลเวลของตัวเอง, มีเลือดปัจจุบันเพื่อแสดงว่าเมื่อถูกโจมตีแล้วเลือดเหลืออยู่เท่าไหร่,
+    ถือไม้กายสิทธิ์ได้ (ไม่ถือก็ได้), ขี่สัตว์ได้ (ไม่ขี่ก็ได้)
+    ขณะขี่สัตว์ สัตว์จะรับดาเมจแทนพ่อมดทั้งหมด
+
+    //คืนค่าเลเวลปัจจุบัน
+    public int getLevel(){ return level; }
+
+    //คืนค่าเลือดมากที่สุด ณ เลเวลนั้น ๆ (คำนวณจากเลเวล ไม่ได้เก็บเป็นตัวแปร)
+    public int getMaxHp(){ return 100+(9*level); }
+
+    //คืนค่าเลือดปัจจุบันของพ่อมด (ไม่รวมเลือดของสัตว์)
+    public int getHp(){ return hp; }
+
+    //เพิ่มเลเวลให้พ่อมดและฟื้นเลือดให้เต็มตามเลเวลใหม่
+    public void levelUp(){
+        level++;
+        hp = getMaxHp();
+    }
+
+    //ถือไม้กายสิทธิ์ โดยเก็บเป็นสำเนา เพื่อไม่ให้คนนอกแก้ไม้กายสิทธิ์ในมือพ่อมดได้ (กัน aliasing)
+    public void equipWand(Wand w){ this.wand = new Wand(w); }
+
+    //ถอดไม้กายสิทธิ์ออก (ตั้งเป็น null)
+    public void unequipWand(){ this.wand = null; }
+
+    //ขี่สัตว์ โดยเก็บเป็นสำเนา (รวมเลือดปัจจุบันของสัตว์ตัวนั้น) ถ้ามีสัตว์อยู่แล้วจะถูกแทนที่
+    public void equipPet(Pet p){ this.pet = new Pet(p); }
+
+    //ลงจากสัตว์ (ตั้งเป็น null)
+    public void unequipPet(){ this.pet = null; }
+
+    //อัปเกรดไม้กายสิทธิ์ที่ถืออยู่ โดยส่งต่อให้ไม้กายสิทธิ์เพิ่มเลเวลเอง ถ้าไม่ได้ถืออยู่จะไม่ทำอะไร
+    public void upgradeWand(){
+        if(wand != null) wand.levelUp();
+    }
+
+    //อัปเกรดสัตว์ที่ขี่อยู่ โดยส่งต่อให้สัตว์เพิ่มเลเวลเอง ถ้าไม่ได้ขี่อยู่จะไม่ทำอะไร
+    public void upgradePet(){
+        if(pet != null) pet.levelUp();
+    }
+
+    //เมื่อโดนโจมตีด้วยไม้กายสิทธิ์ของศัตรู ให้ส่งดาเมจของไม้กายสิทธิ์นั้นไปคำนวณการรับดาเมจ
+    public void takeHit(Wand enemy){
+        takeDamage(enemy.getDmg());
+    }
+
+    //เมื่อโดนโจมตีด้วยสัตว์ของศัตรู ให้ส่งดาเมจของสัตว์นั้นไปคำนวณการรับดาเมจ
+    public void takeHitPet(Pet enemyPet){
+        takeDamage(enemyPet.getDmg());
+    }
+
+    //(private) ตัดสินว่าใครรับดาเมจ
+    //ถ้าขี่สัตว์อยู่ สัตว์รับดาเมจทั้งหมด และถ้าเลือดสัตว์เหลือ 0 สัตว์จะตายและถูกถอดออก (ดาเมจส่วนเกินไม่ส่งต่อให้พ่อมด)
+    //ถ้าไม่ได้ขี่สัตว์ พ่อมดรับดาเมจเอง โดยเลือดไม่ต่ำกว่า 0
+    private void takeDamage(int dmg){
+        if(pet != null){
+            pet.takeDamage(dmg);
+            if(pet.getHp() == 0){
+                pet = null;
+            }
+        }else{
+            hp -= dmg;
+            if(hp < 0) hp = 0;
+        }
+    }
